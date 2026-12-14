@@ -4,13 +4,11 @@ return {
   dependencies = {
      "3rd/image.nvim",
   },
-  opts = {
-    events = {
-      render_buffer = { "InsertLeave", "BufWinEnter" },
-    }
-  },
   config = function()
     require("diagram").setup({
+      events = {
+        render_buffer = { "InsertLeave", "BufWinEnter" },
+      },
       integrations = {
         require("diagram.integrations.markdown"),
       },

@@ -13,8 +13,6 @@ return {
     vim.keymap.set({ "x", "o" }, "if", function() sel.select_textobject("@function.inner", "textobjects") end, { desc = "select inside function" })
     vim.keymap.set({ "x", "o" }, "aC", function() sel.select_textobject("@class.outer", "textobjects") end, { desc = "select around class" })
     vim.keymap.set({ "x", "o" }, "iC", function() sel.select_textobject("@class.inner", "textobjects") end, { desc = "select inside class" })
-    vim.keymap.set({ "x", "o" }, "al", function() sel.select_textobject("@loop.outer", "textobjects") end, { desc = "select around loop" })
-    vim.keymap.set({ "x", "o" }, "il", function() sel.select_textobject("@loop.inner", "textobjects") end, { desc = "select inside loop" })
     vim.keymap.set({ "x", "o" }, "ab", function() sel.select_textobject("@block.outer", "textobjects") end, { desc = "select around block" })
     vim.keymap.set({ "x", "o" }, "ib", function() sel.select_textobject("@block.inner", "textobjects") end, { desc = "select inside block" })
     vim.keymap.set({ "x", "o" }, "ac", function() sel.select_textobject("@conditional.outer", "textobjects") end, { desc = "select around conditional" })

@@ -7,7 +7,12 @@ return {
       ft = { 'sql', 'mysql', 'plsql', 'db', 'duckdb', 'ddb' },
       lazy = true,
       init = function()
-        vim.opt_local.omnifunc = 'vim_dadbod_completion#omni'
+        vim.api.nvim_create_autocmd('FileType', {
+          pattern = { 'sql', 'mysql', 'plsql', 'db', 'duckdb', 'ddb' },
+          callback = function(args)
+            vim.bo[args.buf].omnifunc = 'vim_dadbod_completion#omni'
+          end,
+        })
       end
     },
   },
