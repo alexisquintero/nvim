@@ -40,6 +40,7 @@ return {
   config = function()
     require("opencode").setup({
       preferred_picker = "telescope",
+      child_readonly = false,
     })
 
     local store = require("opencode.state.store")
