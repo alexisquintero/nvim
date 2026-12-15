@@ -1,3 +1,71 @@
+local base_active = false
+
+local function apply_linehl_highlights()
+  vim.api.nvim_set_hl(0, 'GitSignsAddLn', { bg = '#192425' })
+  vim.api.nvim_set_hl(0, 'GitSignsChangeLn', { bg = '#1d202e' })
+end
+
+local function git_stdout(args, cwd)
+  local res = vim.system(vim.list_extend({ 'git' }, args), { cwd = cwd, text = true }):wait()
+  if res.code ~= 0 or not res.stdout then return nil end
+  local out = vim.trim(res.stdout)
+  return out ~= '' and out or nil
+end
+
+local function detect_default_branch(cwd)
+  local ref = git_stdout({ 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD' }, cwd)
+  if ref then return ref end
+  for _, candidate in ipairs({ 'origin/main', 'origin/master', 'main', 'master' }) do
+    if git_stdout({ 'rev-parse', '--verify', '--quiet', candidate }, cwd) then
+      return candidate
+    end
+  end
+  return nil
+end
+
+local function resolve_merge_base(cwd)
+  local branch = detect_default_branch(cwd)
+  if not branch then return nil, nil end
+  local merge_base = git_stdout({ 'merge-base', 'HEAD', branch }, cwd)
+  return merge_base, branch
+end
+
+local function disable_review(gs)
+  gs.toggle_linehl(false)
+  if base_active then
+    gs.reset_base(true)
+    base_active = false
+    vim.notify('gitsigns: base reset to index', vim.log.levels.INFO)
+  end
+end
+
+local function toggle_linehl(gs)
+  if not gs.toggle_linehl() then
+    disable_review(gs)
+  end
+end
+
+local function toggle_branch_review(gs)
+  if base_active then
+    disable_review(gs)
+    return
+  end
+
+  local cwd = vim.fn.expand('%:p:h')
+  if cwd == '' then cwd = vim.fn.getcwd() end
+
+  local merge_base, branch = resolve_merge_base(cwd)
+  if not merge_base then
+    vim.notify('gitsigns: could not resolve default branch', vim.log.levels.WARN)
+    return
+  end
+
+  gs.change_base(merge_base, true)
+  gs.toggle_linehl(true)
+  base_active = true
+  vim.notify('gitsigns: diffing against ' .. branch .. ' (merge-base)', vim.log.levels.INFO)
+end
+
 return {
   "lewis6991/gitsigns.nvim",
   opts = {
@@ -38,6 +106,8 @@ return {
       map('n', '<leader>hp', gs.preview_hunk)
       map('n', '<leader>hb', function() gs.blame_line({ full = true }) end)
       map('n', '<leader>tb', gs.toggle_current_line_blame)
+      map('n', '<leader>tl', function() toggle_linehl(gs) end)
+      map('n', '<leader>tL', function() toggle_branch_review(gs) end)
       map('n', '<leader>hd', gs.diffthis)
       map('n', '<leader>hD', function() gs.diffthis('~') end)
       map('n', '<leader>td', gs.preview_hunk_inline)
@@ -45,5 +115,13 @@ return {
       -- Text object
       map({'o', 'x'}, 'ih', gs.select_hunk)
     end
-  }
+  },
+  config = function(_, opts)
+    require('gitsigns').setup(opts)
+    apply_linehl_highlights()
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('GitsignsLineHl', { clear = true }),
+      callback = apply_linehl_highlights,
+    })
+  end,
 }
