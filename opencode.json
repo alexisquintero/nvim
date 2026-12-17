@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["./skills"],
+  "mcp": {
+    "servers": {
+      "nvim": {
+        "type": "local",
+        "command": ["nix", "run", "path:./nvim-mcp"],
+        "enabled": true
+      }
+    }
+  }
+}

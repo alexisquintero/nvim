@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1785090369,
+        "narHash": "sha256-m0pDuRJG7EDo9ri+4Ksu83VsI+PlxNC9lNBfydejce4=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "624af665418d3c65d544145b4d34ad696439570e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nvim-mcp-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796897831,
+        "narHash": "sha256-TuiAqq7LtL7AMpAofiOFFB/IK60aoMZCY8SoeqWAAxk=",
+        "owner": "waldnzwrld",
+        "repo": "nvim-mcp",
+        "rev": "fca48c40d5d94a913f78b4aaea080a0f6acef608",
+        "type": "github"
+      },
+      "original": {
+        "owner": "waldnzwrld",
+        "ref": "v0.6.0",
+        "repo": "nvim-mcp",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "nvim-mcp-src": "nvim-mcp-src"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
