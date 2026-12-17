@@ -30,6 +30,16 @@ local function session_color(id)
   return hsl_to_hex(hue, 0.75, 0.68)
 end
 
+local function review_session_id(cwd)
+  local path = cwd .. "/.review/state.json"
+  if vim.fn.filereadable(path) ~= 1 then return nil end
+  local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(path), "\n"))
+  if ok and type(data) == "table" and type(data.session) == "string" and data.session ~= "" then
+    return data.session
+  end
+  return nil
+end
+
 return {
   "sudo-tee/opencode.nvim",
   cond = function() return require("has_executable")("opencode") end,
@@ -44,6 +54,24 @@ return {
     })
 
     local store = require("opencode.state.store")
+    local api = require("opencode.api")
+
+    vim.keymap.set("n", "<leader>oo", function()
+      local cwd = vim.fn.getcwd()
+      local sid = review_session_id(cwd)
+      if sid then
+        local p = api.open_session({ directory = cwd, session_id = sid })
+        if p then
+          p:and_then(function()
+            vim.schedule(function()
+              api.open_output()
+            end)
+          end)
+        end
+      else
+        api.open_output()
+      end
+    end, { desc = "Open opencode output (or review session)" })
     local function apply_session_color(session)
       if not session or not session.id then return end
       local color = session_color(session.id)
