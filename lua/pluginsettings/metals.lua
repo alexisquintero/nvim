@@ -8,12 +8,9 @@ return {
     metals_config.on_attach = function(_, bufnr)
       require("metals").setup_dap()
 
-      local function bufnnoremap (lhs, rhs)
-        nnoremap(lhs, rhs, { noremap=true, silent=true, buffer=bufnr })
-      end
-
-      bufnnoremap('<leader>ws', require("metals").hover_worksheet)
-      bufnnoremap('<leader>fM', require('telescope').extensions.metals.commands)
+      local opts = { buffer = bufnr }
+      vim.keymap.set('n', '<leader>ws', require("metals").hover_worksheet, opts)
+      vim.keymap.set('n', '<leader>fM', require('telescope').extensions.metals.commands, opts)
     end
 
     metals_config.settings = {

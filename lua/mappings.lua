@@ -1,37 +1,39 @@
-vim.g.mapleader = " "
-local opts = { noremap=true }
+vim.g.mapleader = ' '
 
-function noremap (lhs, rhs)
-  vim.keymap.set('', lhs, rhs, opts)
-end
+local map = vim.keymap.set
 
-function nnoremap (lhs, rhs, _opts)
-  vim.keymap.set('n', lhs, rhs, _opts or opts)
-end
+map('n', '<C-h>', '<C-w>h')
+map('n', '<C-j>', '<C-w>j')
+map('n', '<C-k>', '<C-w>k')
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+map('n', '<C-l>', function()
+  if #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0 then
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+  else
+    vim.cmd.wincmd('l')
+  end
+end)
+map('n', '<C-w><C-]>', '<cmd>horizontal wincmd ]<CR>')
+map('n', '<C-w>]', '<cmd>vertical wincmd ]<CR>')
+map('n', '[oq', '<cmd>copen<CR>')
+map('n', ']oq', '<cmd>cclose<CR>')
+map('n', 'yow', '<cmd>set wrap!<CR>')
 
-function tnoremap (lhs, rhs)
-  vim.keymap.set('t', lhs, rhs, opts)
-end
-
-nnoremap('<C-h>', '<C-w>h')
-nnoremap('<C-j>', '<C-w>j')
-nnoremap('<C-k>', '<C-w>k')
-nnoremap('<C-l>', '<C-w>l')
-nnoremap('<C-w><C-]>', ':horizontal winc ]<CR>')
-nnoremap('<C-w>]', ':vertical winc ]<CR>')
-nnoremap('[oq', ':copen<CR>')
-nnoremap(']oq', ':cclose<CR>')
-nnoremap('yow', ':set wrap!<CR>')
-
-nnoremap('<leader>il', '<cmd>lua vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())<CR>')
+map('n', '<leader>il', function()
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+end, { desc = 'toggle inlay hints' })
 
 -- Diagnostic
-nnoremap('<leader>dl', vim.diagnostic.setloclist)
-nnoremap('<leader>da', vim.diagnostic.setqflist) -- all workspace diagnostics
-nnoremap('<leader>de', '<cmd>lua vim.diagnostic.setqflist({severity = "E"})<CR>') -- all workspace errors
-nnoremap('<leader>dw', '<cmd>lua vim.diagnostic.setqflist({severity = "W"})<CR>') -- all workspace warnings
+map('n', '<leader>dl', vim.diagnostic.setloclist, { desc = 'buffer diagnostics to loclist' })
+map('n', '<leader>da', vim.diagnostic.setqflist, { desc = 'workspace diagnostics to qflist' })
+map('n', '<leader>de', function()
+  vim.diagnostic.setqflist({ severity = vim.diagnostic.severity.ERROR })
+end, { desc = 'workspace errors to qflist' })
+map('n', '<leader>dw', function()
+  vim.diagnostic.setqflist({ severity = vim.diagnostic.severity.WARN })
+end, { desc = 'workspace warnings to qflist' })
 
-tnoremap('<leader><Esc>', '<C-\\><C-n>')
+map('t', '<leader><Esc>', '<C-\\><C-n>')
 
 -- Path "text objects": yip/yap (relative), yiP/yaP (absolute), a = with line/range
 -- NOTE: ideally this would use a native yank so that visual mode exit and TextYankPost
@@ -48,36 +50,28 @@ local function yank_path(absolute, with_line)
   end
   vim.fn.setreg('+', path)
   vim.fn.setreg('"', path)
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<Esc>', true, false, true), 'n', false)
+  vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'n', false)
 end
 
-vim.keymap.set({'n','x'}, '<M-g>ip', function() yank_path(false, false) end, { noremap = true, desc = 'yank relative path' })
-vim.keymap.set({'n','x'}, '<M-g>ap', function() yank_path(false, true)  end, { noremap = true, desc = 'yank relative path:line(s)' })
-vim.keymap.set({'n','x'}, '<M-g>iP', function() yank_path(true,  false) end, { noremap = true, desc = 'yank absolute path' })
-vim.keymap.set({'n','x'}, '<M-g>aP', function() yank_path(true,  true)  end, { noremap = true, desc = 'yank absolute path:line(s)' })
--- Path "text objects"
+map({ 'n', 'x' }, '<M-g>ip', function() yank_path(false, false) end, { desc = 'yank relative path' })
+map({ 'n', 'x' }, '<M-g>ap', function() yank_path(false, true) end, { desc = 'yank relative path:line(s)' })
+map({ 'n', 'x' }, '<M-g>iP', function() yank_path(true, false) end, { desc = 'yank absolute path' })
+map({ 'n', 'x' }, '<M-g>aP', function() yank_path(true, true) end, { desc = 'yank absolute path:line(s)' })
 
-vim.api.nvim_create_autocmd("LspAttach", {
+vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
-    local bufnr = args.buf
+    local opts = { buffer = args.buf }
+    local tb = require('telescope.builtin')
 
-    local function lsp_mappings(bufnr)
-      local function bufnnoremap (lhs, rhs)
-        nnoremap(lhs, rhs, { noremap=true, silent=true, buffer=bufnr })
-      end
-
-      bufnnoremap('gD', vim.lsp.buf.declaration)
-      bufnnoremap('gri', require('telescope.builtin').lsp_implementations)
-      bufnnoremap('<leader>wa', vim.lsp.buf.add_workspace_folder)
-      bufnnoremap('<leader>wr', vim.lsp.buf.remove_workspace_folder)
-      bufnnoremap('<leader>wl', '<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>')
-      bufnnoremap('<leader>D', vim.lsp.buf.type_definition)
-      bufnnoremap('<space>cl', vim.lsp.codelens.run)
-      bufnnoremap('grr', require('telescope.builtin').lsp_references)
-      bufnnoremap('<leader>bf', vim.lsp.buf.format)
-      bufnnoremap('<leader>fws', require('telescope.builtin').lsp_dynamic_workspace_symbols)
-    end
-
-    lsp_mappings(bufnr)
+    map('n', 'gD', vim.lsp.buf.declaration, opts)
+    map('n', 'gri', tb.lsp_implementations, opts)
+    map('n', 'grr', tb.lsp_references, opts)
+    map('n', '<leader>wa', vim.lsp.buf.add_workspace_folder, opts)
+    map('n', '<leader>wr', vim.lsp.buf.remove_workspace_folder, opts)
+    map('n', '<leader>wl', function() vim.print(vim.lsp.buf.list_workspace_folders()) end, opts)
+    map('n', '<leader>D', vim.lsp.buf.type_definition, opts)
+    map('n', '<leader>cl', vim.lsp.codelens.run, opts)
+    map('n', '<leader>bf', vim.lsp.buf.format, opts)
+    map('n', '<leader>fws', tb.lsp_dynamic_workspace_symbols, opts)
   end,
 })

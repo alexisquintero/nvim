@@ -41,10 +41,11 @@ return {
     require('telescope').load_extension('fzf')
     require("telescope").load_extension("ui-select")
 
-    nnoremap('<leader>ff', require('telescope.builtin').find_files)
-    nnoremap('<leader>fg', ":Telescope grep_string search=<CR>")
-    nnoremap('<leader>fG', require('telescope.builtin').live_grep)
-    nnoremap('<leader>fb', require('telescope.builtin').buffers)
-    nnoremap('<leader>fr', ":Telescope resume<CR>")
+    local tb = require('telescope.builtin')
+    vim.keymap.set('n', '<leader>ff', tb.find_files)
+    vim.keymap.set('n', '<leader>fg', '<cmd>Telescope grep_string search=<CR>')
+    vim.keymap.set('n', '<leader>fG', tb.live_grep)
+    vim.keymap.set('n', '<leader>fb', tb.buffers)
+    vim.keymap.set('n', '<leader>fr', '<cmd>Telescope resume<CR>')
   end
 }
