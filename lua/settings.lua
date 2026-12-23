@@ -4,7 +4,7 @@ vim.opt.diffopt:append { 'linematch:60' }
 vim.o.expandtab = true
 vim.o.ignorecase = true
 vim.o.laststatus = 0
-vim.opt.listchars = { tab = '>-', trail = '·'}
+vim.o.listchars = { tab = '>-', trail = '·' }
 vim.o.list = true
 vim.o.showmode = false
 vim.o.scrolloff = 3
@@ -27,7 +27,7 @@ vim.diagnostic.config(
 )
 
 -- disable semantic highlighting for the time being
-vim.api.nvim_create_autocmd("LspAttach", { callback = function(args) local client = vim.lsp.get_client_by_id(args.data.client_id) client.server_capabilities.semanticTokensProvider = nil end, })
+vim.lsp.semantic_tokens.enable(false)
 
 vim.o.rulerformat = "%=" .. "%(%{%v:lua.vim.diagnostic.status()%} %)" .. "%( %l,%c%V%) %P"
 --           Right align .. DiagnosticStatus                          .. Default rulerformat
