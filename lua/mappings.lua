@@ -33,7 +33,7 @@ map('n', '<leader>dw', function()
   vim.diagnostic.setqflist({ severity = vim.diagnostic.severity.WARN })
 end, { desc = 'workspace warnings to qflist' })
 
-map('t', '<leader><Esc>', '<C-\\><C-n>')
+map('t', { '<Esc><Esc>', '<C-[><C-[>' }, '<C-\\><C-n>')
 
 -- Path "text objects": yip/yap (relative), yiP/yaP (absolute), a = with line/range
 -- NOTE: ideally this would use a native yank so that visual mode exit and TextYankPost
