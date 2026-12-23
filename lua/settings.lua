@@ -29,5 +29,19 @@ vim.diagnostic.config(
 -- disable semantic highlighting for the time being
 vim.lsp.semantic_tokens.enable(false)
 
+vim.api.nvim_create_autocmd('LspProgress', {
+  callback = function(ev)
+    local value = ev.data.params.value
+    vim.api.nvim_echo({ { value.message or 'done' } }, false, {
+      id = 'lsp.' .. ev.data.client_id .. '.' .. ev.data.params.token,
+      kind = 'progress',
+      source = 'vim.lsp',
+      title = value.title,
+      status = value.kind ~= 'end' and 'running' or 'success',
+      percent = value.percentage,
+    })
+  end,
+})
+
 vim.o.rulerformat = "%=" .. "%(%{%v:lua.vim.diagnostic.status()%} %)" .. "%( %l,%c%V%) %P"
 --           Right align .. DiagnosticStatus                          .. Default rulerformat
