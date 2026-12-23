@@ -16,6 +16,7 @@ vim.o.splitright = true
 vim.o.wildmode = 'list:longest,full'
 vim.o.winborder = "rounded"
 
+require('vim._core.ui2').enable({ msg = { targets = 'msg' } })
 require('ruler')
 
 vim.diagnostic.config(
