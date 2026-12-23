@@ -18,6 +18,7 @@ map('n', '<C-w>]', '<cmd>vertical wincmd ]<CR>')
 map('n', '[oq', '<cmd>copen<CR>')
 map('n', ']oq', '<cmd>cclose<CR>')
 map('n', 'yow', '<cmd>set wrap!<CR>')
+map('n', '-', '<Plug>(nvim-dir-up)')
 
 map('n', '<leader>il', function()
   vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
