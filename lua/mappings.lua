@@ -69,7 +69,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('n', '<leader>wa', vim.lsp.buf.add_workspace_folder, opts)
     map('n', '<leader>wr', vim.lsp.buf.remove_workspace_folder, opts)
     map('n', '<leader>wl', function() vim.print(vim.lsp.buf.list_workspace_folders()) end, opts)
-    map('n', '<leader>D', vim.lsp.buf.type_definition, opts)
     map('n', '<leader>cl', vim.lsp.codelens.run, opts)
     map('n', '<leader>bf', vim.lsp.buf.format, opts)
     map('n', '<leader>fws', tb.lsp_dynamic_workspace_symbols, opts)
