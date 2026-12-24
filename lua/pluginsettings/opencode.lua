@@ -85,6 +85,14 @@ return {
     vim.api.nvim_create_autocmd("ColorScheme", {
       callback = function() apply_session_color(store.get("active_session")) end,
     })
+    vim.api.nvim_create_autocmd("BufWinEnter", {
+      group = vim.api.nvim_create_augroup("OpencodeOutputConceal", { clear = true }),
+      callback = function(args)
+        if vim.bo[args.buf].filetype == "opencode_output" then
+          vim.wo.conceallevel = 3
+        end
+      end,
+    })
     apply_session_color(store.get("active_session"))
   end,
   dependencies = {
