@@ -24,10 +24,48 @@ local function detect_default_branch(cwd)
 end
 
 local function resolve_merge_base(cwd)
-  local branch = detect_default_branch(cwd)
-  if not branch then return nil, nil end
-  local merge_base = git_stdout({ 'merge-base', 'HEAD', branch }, cwd)
-  return merge_base, branch
+  local head = git_stdout({ 'rev-parse', 'HEAD' }, cwd)
+  if not head then return nil, nil end
+
+  local current = git_stdout({ 'symbolic-ref', '--short', 'HEAD' }, cwd)
+  local candidates = {}
+  local seen = {}
+
+  local function add(ref)
+    if ref and ref ~= current and not seen[ref] then
+      seen[ref] = true
+      table.insert(candidates, ref)
+    end
+  end
+
+  local default = detect_default_branch(cwd)
+  add(default)
+
+  local local_branches = git_stdout({ 'for-each-ref', '--format=%(refname:short)', 'refs/heads' }, cwd)
+  if local_branches then
+    for _, b in ipairs(vim.split(local_branches, '\n', { trimempty = true })) do
+      add(b)
+    end
+  end
+
+  local best_mb, best_branch, best_dist
+  for _, ref in ipairs(candidates) do
+    local mb = git_stdout({ 'merge-base', 'HEAD', ref }, cwd)
+    if mb and mb ~= head then
+      local dist = tonumber(git_stdout({ 'rev-list', '--count', mb .. '..HEAD' }, cwd))
+      if dist and (not best_dist or dist < best_dist) then
+        best_mb, best_branch, best_dist = mb, ref, dist
+      end
+    end
+  end
+
+  if best_mb then
+    return best_mb, best_branch
+  end
+  if default then
+    return git_stdout({ 'merge-base', 'HEAD', default }, cwd), default
+  end
+  return nil, nil
 end
 
 local function disable_review(gs)
